@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StockAIAssistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <nav class="topbar">
+      <div class="brand">StockAIAssistant</div>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}">Portfolios</a>
+        <a href="{{ url_for('recommendations_page') }}">Daily Recommendations</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+
+    <script>
+      document.addEventListener('click', function (event) {
+        const toggle = event.target.closest('.reason-toggle');
+        if (!toggle) return;
+
+        const targetId = toggle.getAttribute('data-target');
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        const isHidden = target.classList.toggle('hidden');
+        toggle.textContent = isHidden ? 'Why?' : 'Hide';
+      });
+    </script>
+  </body>
+</html>

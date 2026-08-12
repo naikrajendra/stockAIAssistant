@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="panel main-panel">
+  <div class="section-header">
+    <h2>Daily recommendations</h2>
+    <form method="get" class="sort-form">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="confidence" {% if sort_by == 'confidence' %}selected{% endif %}>Confidence</option>
+        <option value="symbol" {% if sort_by == 'symbol' %}selected{% endif %}>Symbol</option>
+        <option value="action" {% if sort_by == 'action' %}selected{% endif %}>Action</option>
+        <option value="trend" {% if sort_by == 'trend' %}selected{% endif %}>Trend</option>
+        <option value="rsi" {% if sort_by == 'rsi' %}selected{% endif %}>RSI</option>
+        <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Price</option>
+      </select>
+      <select name="direction">
+        <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Descending</option>
+        <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Ascending</option>
+      </select>
+      <button type="submit">Apply</button>
+    </form>
+  </div>
+
+  {% if recommendations %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Portfolio</th>
+          <th>Symbol</th>
+          <th>Action</th>
+          <th>Trend</th>
+          <th>RSI</th>
+          <th>Pattern</th>
+          <th>Price</th>
+          <th>Confidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in recommendations %}
+        <tr class="recommendation-row">
+          <td>{{ item.portfolio_name }}</td>
+          <td>{{ item.symbol }}</td>
+          <td class="action {{ item.action.lower() }}">{{ item.action }}</td>
+          <td>{{ item.trend }}</td>
+          <td>{{ item.rsi }}</td>
+          <td>{{ item.pattern }}</td>
+          <td>${{ item.price }}</td>
+          <td>
+            <div class="recommendation-meta">
+              <span>{{ item.confidence }}%</span>
+              <button type="button" class="btn btn-secondary reason-toggle" data-target="reasons-{{ loop.index }}">Why?</button>
+            </div>
+          </td>
+        </tr>
+        <tr id="reasons-{{ loop.index }}" class="reason-row hidden">
+          <td colspan="8">
+            <div class="reason-list">
+              <strong>Reasons</strong>
+              <ul>
+                {% for reason in item.reasons or [] %}
+                  <li>{{ reason }}</li>
+                {% else %}
+                  <li>No detailed reasons available.</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No recommendation records exist yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

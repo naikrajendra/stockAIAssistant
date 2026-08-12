@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="grid-two">
+  <section class="panel">
+    <h2>Create portfolio</h2>
+    <form method="post" action="{{ url_for('create_portfolio_route') }}">
+      <div class="field">
+        <label>Portfolio name</label>
+        <input type="text" name="name" placeholder="Dividend portfolio" required>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea name="description" rows="3" placeholder="Stable income and lower volatility"></textarea>
+      </div>
+      <button type="submit">Create</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel main-panel">
+  <h2>Portfolios</h2>
+  {% if portfolios %}
+    {% for portfolio in portfolios %}
+    <div class="portfolio-card">
+      <div class="portfolio-header">
+        <div>
+          <h3>{{ portfolio.name }}</h3>
+          <p>{{ portfolio.description or 'No description' }}</p>
+        </div>
+        <div class="portfolio-actions">
+          <a href="{{ url_for('portfolio_detail', portfolio_name=portfolio.name) }}" class="btn">View</a>
+          <a href="{{ url_for('analyze_portfolio_route', portfolio_name=portfolio.name) }}" class="btn btn-secondary">Analyze</a>
+          <form method="post" action="{{ url_for('delete_portfolio_route', portfolio_name=portfolio.name) }}" onsubmit="return confirm('Delete this portfolio?');">
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+
+      <form method="post" action="{{ url_for('add_symbol_to_portfolio_route', portfolio_name=portfolio.name) }}" class="compact-form">
+        <div class="field inline-field">
+          <label>Add stock</label>
+          <input type="text" name="symbol" placeholder="AAPL" required>
+          <button type="submit">Add</button>
+        </div>
+      </form>
+
+      <div class="portfolio-stocks">
+        {% if portfolio.stocks %}
+          {% for stock in portfolio.stocks %}
+            <span class="tag">{{ stock.symbol }}</span>
+          {% endfor %}
+        {% else %}
+          <p class="muted">No symbols yet in this portfolio.</p>
+        {% endif %}
+      </div>
+
+      <div class="recommendation-preview">
+        {% if portfolio.recommendations %}
+          {% for item in portfolio.recommendations[:3] %}
+            <div class="recommendation-mini">
+              <strong>{{ item.symbol }}</strong>
+              <span>{{ item.action }}</span>
+              <small>{{ item.trend }} / RSI {{ item.rsi }}</small>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">No analysis yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Create a portfolio to get started.</p>
+  {% endif %}
+</section>
+{% endblock %}

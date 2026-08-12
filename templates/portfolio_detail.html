@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="panel">
+  <div class="portfolio-header">
+    <div>
+      <h2>{{ portfolio.name }}</h2>
+      <p>{{ portfolio.description or 'No description' }}</p>
+    </div>
+    <form method="post" action="{{ url_for('delete_portfolio_route', portfolio_name=portfolio.name) }}" onsubmit="return confirm('Delete this portfolio?');">
+      <button type="submit" class="btn btn-danger">Delete portfolio</button>
+    </form>
+  </div>
+
+  <form method="post" action="{{ url_for('add_symbol_to_portfolio_route', portfolio_name=portfolio.name) }}">
+    <div class="field inline-field">
+      <label>Add symbol</label>
+      <input type="text" name="symbol" placeholder="MSFT" required>
+      <button type="submit">Add</button>
+    </div>
+  </form>
+
+  <div class="portfolio-stocks">
+    {% if portfolio.stocks %}
+      {% for stock in portfolio.stocks %}
+        <span class="tag">{{ stock.symbol }}</span>
+      {% endfor %}
+    {% else %}
+      <p class="muted">This portfolio is empty.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel main-panel">
+  <div class="section-header">
+    <h2>Daily recommendations</h2>
+    <form method="get" class="sort-form">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="confidence" {% if sort_by == 'confidence' %}selected{% endif %}>Confidence</option>
+        <option value="symbol" {% if sort_by == 'symbol' %}selected{% endif %}>Symbol</option>
+        <option value="action" {% if sort_by == 'action' %}selected{% endif %}>Action</option>
+        <option value="trend" {% if sort_by == 'trend' %}selected{% endif %}>Trend</option>
+        <option value="rsi" {% if sort_by == 'rsi' %}selected{% endif %}>RSI</option>
+        <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Price</option>
+      </select>
+      <select name="direction">
+        <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Descending</option>
+        <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Ascending</option>
+      </select>
+      <button type="submit">Apply</button>
+    </form>
+  </div>
+
+  {% if recommendations %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Action</th>
+            <th>Trend</th>
+            <th>RSI</th>
+            <th>Price</th>
+            <th>Pattern</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stock in recommendations %}
+          <tr class="recommendation-row">
+            <td>{{ stock.symbol }}</td>
+            <td class="action {{ stock.action.lower() }}">{{ stock.action }}</td>
+            <td>{{ stock.trend }}</td>
+            <td>{{ stock.rsi }}</td>
+            <td>${{ stock.price }}</td>
+            <td>{{ stock.pattern }}</td>
+            <td>
+              <div class="recommendation-meta">
+                <span>{{ stock.confidence }}%</span>
+                <button type="button" class="btn btn-secondary reason-toggle" data-target="reasons-{{ loop.index }}">Why?</button>
+              </div>
+            </td>
+          </tr>
+          <tr id="reasons-{{ loop.index }}" class="reason-row hidden">
+            <td colspan="7">
+              <div class="reason-list">
+                <strong>Reasons</strong>
+                <ul>
+                  {% for reason in stock.reasons or [] %}
+                    <li>{{ reason }}</li>
+                  {% else %}
+                    <li>No detailed reasons available.</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Run analysis on this portfolio to generate recommendations.</p>
+  {% endif %}
+</section>
+{% endblock %}
